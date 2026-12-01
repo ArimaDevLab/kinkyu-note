@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>緊急対応ノート(デモ)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#15212b;--mute:#5a6873;--rule:#dde4ea;--panel:#f2f6f8;--teal:#155e75;--tealsoft:#e5f1f5;--amber:#a85a00;--ambersoft:#fff3e0;--plum:#5b3a8c;--plumsoft:#efe8f8;--ok:#1d7a46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#fff;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 8px}
+.logo{font-weight:900;font-size:19px;display:flex;gap:8px;align-items:center}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--teal);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.demo{font-size:11px;font-weight:700;color:var(--amber);background:var(--ambersoft);padding:2px 8px;border-radius:99px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-bottom:10px}
+nav button{border:0;background:var(--panel);min-height:44px;border-radius:8px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{background:var(--teal);color:#fff;font-weight:700}
+main{padding:20px 0 40px}
+h1{font-size:24px;line-height:1.35;margin:0 0 6px}
+h2{font-size:19px;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 16px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:18px;margin-bottom:14px;background:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+input[type=search],input[type=text],input[type=tel],input[type=date],input[type=number],textarea,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=search]{flex:1;min-width:200px}
+textarea{width:100%;min-height:80px;resize:vertical}
+label.f{display:block;font-weight:500;font-size:15px;margin:14px 0 4px}
+label.f+input,label.f+select{width:100%}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+.res{display:grid;gap:8px}
+.res button.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;width:100%;border:1px solid var(--rule);border-radius:10px;background:#fff;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
+.res .nm{font-weight:700;font-size:17px}
+.res .sub{font-size:13px;color:var(--mute);grid-column:1/-1}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;align-self:start}
+.b-dnar{background:var(--plumsoft);color:var(--plum)}
+.b-cpr{background:var(--tealsoft);color:var(--teal)}
+.b-unk{background:var(--ambersoft);color:var(--amber)}
+.stale{color:var(--amber);font-weight:700}
+button.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.msg{font-size:14px;color:var(--mute)}
+.msg.ok{color:var(--ok);font-weight:700}
+/* カード */
+.order{border-radius:14px;overflow:hidden;border:3px solid var(--plum);margin-bottom:14px}
+.order.cpr{border-color:var(--teal)}.order.unk{border-color:var(--amber)}
+.order .head{padding:14px 18px;color:#fff;background:var(--plum)}
+.order.cpr .head{background:var(--teal)}.order.unk .head{background:var(--amber)}
+.order .head span{font-size:13px;display:block;opacity:.95}
+.order .head b{display:block;font-size:22px;line-height:1.35}
+.order .body{padding:12px 18px 16px}
+.order .body p{margin:6px 0}
+.note{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
+dl.kv{margin:0;display:grid;grid-template-columns:9em minmax(0,1fr);gap:0 12px}
+dl.kv dt,dl.kv dd{padding:8px 0;border-bottom:1px solid var(--rule);margin:0}
+dl.kv dt{color:var(--mute);font-size:14px}
+dl.kv dd{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:500}
+@media(max-width:520px){dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dt{border:0;padding-bottom:0}}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}
+.hist li{padding:6px 0;border-bottom:1px solid var(--rule);color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+ol.steps{margin:0;padding-left:1.4em}
+ol.steps li{padding:8px 0;border-bottom:1px solid var(--rule)}
+.learn{background:var(--panel);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.learn b{display:block}
+.q{padding:12px 0;border-bottom:1px solid var(--rule)}
+.q:last-child{border-bottom:0}
+.q p{margin:0 0 6px;font-weight:500}
+.opts{display:grid;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;cursor:pointer}
+.opts input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--teal)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.scale label{text-align:center;font-size:12px;border:1px solid var(--rule);border-radius:8px;padding:6px 2px;cursor:pointer;line-height:1.3;min-height:48px;display:grid;place-items:center}
+.scale input{position:absolute;opacity:0;width:1px;height:1px}
+.scale label:has(input:checked){background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.cmp{display:grid;gap:12px}
+.cmp .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.cmp .lab b{white-space:nowrap}
+.cmp .t{position:relative;height:22px;border-left:1px solid var(--rule);border-right:1px solid var(--rule);background:linear-gradient(to right,var(--rule) 1px,transparent 1px) 0 0/25% 100%}
+.cmp .dot{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%}
+.cmp .pre{background:#fff;border:3px solid var(--mute)}.cmp .now{background:var(--teal)}
+.fb{font-size:14px;margin-top:4px}
+a{color:var(--teal)}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--rule);padding:16px 0 28px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="logo"><i>＋</i>緊急対応ノート <span class="demo">デモ・架空のデータ</span></div></div>
+  <nav role="tablist">
+    <button role="tab" data-v="list" aria-selected="true">入居者</button>
+    <button role="tab" data-v="flow" aria-selected="false">対応手順</button>
+    <button role="tab" data-v="learn" aria-selected="false">学ぶ</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<!-- 入居者一覧 -->
+<section class="view" id="v-list">
+  <h1>入居者ごとの指示と連絡先を、すぐに確認</h1>
+  <p class="lede">心停止時の指示(DNAR)、家族の連絡先、往診や救急搬送の基準を、入居者ごとにまとめます。夜勤中でも、誰でも同じ情報にたどり着けることを目指した試作です。</p>
+  <div class="tools">
+    <input type="search" id="q" placeholder="名前・部屋番号で探す" aria-label="名前・部屋番号で探す">
+    <label class="chk"><input type="checkbox" id="onlyStale">確認が古いものだけ</label>
+  </div>
+  <div class="res" id="resList"></div>
+  <div class="bar">
+    <button class="btn" id="addBtn">入居者を追加</button>
+    <label class="chk">確認から <input type="number" id="days" min="7" max="730" style="width:90px"> 日を過ぎたら「確認が古い」と表示</label>
+  </div>
+</section>
+
+<!-- 入居者の詳細 -->
+<section class="view" id="v-detail" hidden></section>
+
+<!-- 編集 -->
+<section class="view" id="v-edit" hidden>
+  <h1 id="editTitle">入居者の情報を編集</h1>
+  <p class="lede">デモでは誰でも編集できます。実際の運用では、編集できるのを看護師や施設長などに限り、変更の記録を残します。</p>
+  <form class="card" id="form" autocomplete="off">
+    <div class="two">
+      <div><label class="f" for="e-name">名前</label><input type="text" id="e-name" required></div>
+      <div><label class="f" for="e-room">部屋</label><input type="text" id="e-room"></div>
+    </div>
+    <label class="f" for="e-order">心停止時の指示</label>
+    <select id="e-order">
+      <option value="dnar">心肺蘇生を行わない(DNAR指示あり)</option>
+      <option value="cpr">心肺蘇生を行う(DNAR指示なし)</option>
+      <option value="unk">未確認・話し合い中</option>
+    </select>
+    <div class="two">
+      <div><label class="f" for="e-doc">指示した医師</label><input type="text" id="e-doc"></div>
+      <div><label class="f" for="e-confirmed">最終確認日</label><input type="date" id="e-confirmed"></div>
+    </div>
+    <label class="f" for="e-wish">本人・家族の意向(記録された内容)</label><textarea id="e-wish"></textarea>
+    <label class="f" for="e-family">家族の連絡先(連絡する順に)</label><textarea id="e-family"></textarea>
+    <label class="f" for="e-doctor">協力医・往診の連絡先</label><input type="text" id="e-doctor" style="width:100%">
+    <label class="f" for="e-rule">心停止以外の急変時:往診を呼ぶか救急搬送かの基準</label><textarea id="e-rule"></textarea>
+    <label class="f" for="e-nurse">看護師が作った個別の判断のめやす</label><textarea id="e-nurse"></textarea>
+    <label class="f" for="e-by">更新した人</label><input type="text" id="e-by" placeholder="例:看護師 山本" style="width:100%">
+    <div class="bar"><button type="submit" class="btn pri">保存する</button><button type="button" class="btn" id="cancelEdit">やめる</button><button type="button" class="btn" id="delBtn">この入居者を削除</button></div>
+  </form>
+</section>
+
+<!-- 対応手順 -->
+<section class="view" id="v-flow" hidden>
+  <h1>心肺停止のときの対応手順</h1>
+  <p class="lede">施設の緊急対応マニュアルを載せる場所です。下は書き換えて使うための例です。</p>
+  <div class="card"><ol class="steps" id="flowList"></ol></div>
+  <div class="card">
+    <label class="f" for="flowEdit" style="margin-top:0">手順を編集(1行に1つ)</label>
+    <textarea id="flowEdit" style="min-height:180px"></textarea>
+    <div class="bar"><button class="btn pri" id="flowSave">保存する</button><button class="btn" id="flowReset">例に戻す</button><span class="msg" id="flowMsg"></span></div>
+  </div>
+</section>
+
+<!-- 学ぶ -->
+<section class="view" id="v-learn" hidden>
+  <h1>DNAR指示を正しく理解する</h1>
+  <p class="lede">研究で作る教材を載せる場所です。デモでは、日本集中治療医学会の勧告(2016年)から要点を3つ紹介しています。</p>
+  <div class="card">
+    <h2>はじめに:いまの自分を振り返る</h2>
+    <p class="msg" style="margin-top:0">学ぶ前と学んだあとで同じ質問に答えると、変化が見られます。</p>
+    <div id="selfQs"></div>
+    <div class="bar"><button class="btn pri" id="selfBtn">回答する</button><span class="msg" id="selfMsg"></span></div>
+    <div id="cmpArea"></div>
+  </div>
+  <div class="card" id="points"></div>
+  <div class="card"><h2>確認テスト</h2><div id="quiz"></div><div class="bar"><button class="btn" id="quizBtn">答え合わせ</button><span class="msg" id="quizMsg"></span></div></div>
+</section>
+</main>
+<footer class="foot"><div class="wrap">
+試作のデモです。表示されている入居者や医師、連絡先はすべて架空です。このアプリは判断をせず、施設が記録した内容を表示するだけです。実際の運用では、データを安全な場所に保存し、閲覧・編集できる人を限り、変更の記録を残す必要があります。入力した内容はこの端末のブラウザにだけ保存されます。<br>
+このデモへのご意見・ご要望:<a href="mailto:arima.dev.lab@outlook.jp">arima.dev.lab@outlook.jp</a>(ArimaDevLab 河野祐作)
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ORDER={dnar:{cls:'',badge:'b-dnar',short:'DNAR指示あり',big:'心停止時:心肺蘇生を行わない',sub:'DNAR指示あり'},
+             cpr:{cls:'cpr',badge:'b-cpr',short:'心肺蘇生を行う',big:'心停止時:心肺蘇生を行う',sub:'DNAR指示なし'},
+             unk:{cls:'unk',badge:'b-unk',short:'未確認・話し合い中',big:'心停止時の指示:未確認',sub:'施設のマニュアルに沿って対応し、看護師に連絡'}};
+const FLOW_DEFAULT=['反応と呼吸を確認し、大声で人を呼ぶ(ナースコール・応援)','この入居者のカードで「心停止時の指示」を確認する','指示と施設の緊急対応マニュアルに沿って対応する(指示が確認できないときの対応も、マニュアルで決めておく)','看護師・協力医・家族に連絡する(連絡の順番はカードを見る)','行ったことと時刻を記録する'];
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+function sample(){return [
+  {id:uid(),name:'青木 ハナ',room:'2F-201',order:'dnar',doc:'協力医 佐藤(架空)',confirmed:daysAgo(40),wish:'本人と長女が、心停止時の心肺蘇生は望まないと話し合って決めている。苦痛をやわらげるケアは希望。',family:'1. 長女 青木 恵子 090-0000-0001\n2. 長男 青木 誠 090-0000-0002',doctor:'さくらクリニック(架空)24時間往診 0000-00-0001',rule:'夜間に発熱・呼吸の変化があるときは、まず看護師オンコールへ。看護師の判断で往診を依頼。',nurse:'普段から血圧が低め(上が90前後)。むくみが増えたら看護師に報告。',hist:[{at:Date.now()-40*864e5,by:'看護師 山本(架空)',what:'協力医と家族の面談を受けて指示を確認'}]},
+  {id:uid(),name:'井上 正男',room:'2F-205',order:'cpr',doc:'協力医 佐藤(架空)',confirmed:daysAgo(20),wish:'本人・家族とも、できる治療は受けたい意向。',family:'1. 妻 井上 春江 090-0000-0003',doctor:'さくらクリニック(架空)0000-00-0001',rule:'心停止以外でも、意識の変化や強い胸の痛みがあるときは救急搬送(119番)。',nurse:'心臓の持病あり。胸の痛みの訴えは軽くても看護師に報告。',hist:[{at:Date.now()-20*864e5,by:'看護師 山本(架空)',what:'入居時の面談で確認'}]},
+  {id:uid(),name:'上田 フミ',room:'3F-302',order:'unk',doc:'',confirmed:daysAgo(5),wish:'家族と話し合い中。次回の面談は来月の予定。',family:'1. 次女 上田 由美 090-0000-0004',doctor:'さくらクリニック(架空)0000-00-0001',rule:'看護師オンコールへ連絡し、指示を受ける。',nurse:'',hist:[{at:Date.now()-5*864e5,by:'施設長 田中(架空)',what:'家族との面談日程を調整中と記録'}]},
+  {id:uid(),name:'岡田 茂',room:'3F-310',order:'dnar',doc:'協力医 佐藤(架空)',confirmed:daysAgo(260),wish:'本人の意向で、心停止時の心肺蘇生は行わない。',family:'1. 長男 岡田 隆 090-0000-0005',doctor:'さくらクリニック(架空)0000-00-0001',rule:'夜間はまず看護師オンコールへ。',nurse:'誤嚥しやすい。食後のむせに注意。',hist:[{at:Date.now()-260*864e5,by:'看護師 山本(架空)',what:'指示を確認'}]}]}
+const KEY='kinkyu_note_v1';
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!S||!Array.isArray(S.res))S={res:sample(),days:90,flow:FLOW_DEFAULT.slice(),self:[],quiz:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cur=null,view='list';
+const age=r=>r.confirmed?Math.floor((Date.now()-new Date(r.confirmed+'T00:00:00').getTime())/864e5):null;
+const isStale=r=>{const a=age(r);return a===null||a>S.days};
+const fmt=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${+m[1]}年${+m[2]}月${+m[3]}日`:'未記録'};
+
+// ---- 一覧 ----
+function renderList(){
+  $('#days').value=S.days;
+  const q=$('#q').value.trim(),only=$('#onlyStale').checked;
+  const list=S.res.filter(r=>(!q||(r.name+r.room).includes(q))&&(!only||isStale(r))).sort((a,b)=>String(a.room).localeCompare(String(b.room)));
+  $('#resList').innerHTML=list.map(r=>{const o=ORDER[r.order]||ORDER.unk,a=age(r);
+    return `<button class="row" data-open="${esc(r.id)}"><span class="nm">${esc(r.name)} <span class="msg">${esc(r.room)}</span></span><span class="badge ${o.badge}">${esc(o.short)}</span><span class="sub">最終確認:${esc(fmt(r.confirmed))}${a!==null?`(${a}日前)`:''}${isStale(r)?' <span class="stale">・確認が古くなっています</span>':''}</span></button>`}).join('')||'<p class="msg">該当する入居者はいません。</p>';
+}
+$('#q').addEventListener('input',renderList);$('#onlyStale').addEventListener('change',renderList);
+$('#days').addEventListener('change',e=>{const v=Math.max(7,Math.min(730,+e.target.value||90));S.days=v;save();renderList()});
+
+// ---- 詳細 ----
+function renderDetail(){
+  const r=S.res.find(x=>x.id===cur);if(!r){show('list');return}
+  const o=ORDER[r.order]||ORDER.unk,a=age(r);
+  $('#v-detail').innerHTML=`<div class="bar" style="margin:0 0 12px"><button class="btn" data-go="list">← 一覧へ</button><button class="btn" id="editBtn">編集する</button></div>
+  <h1>${esc(r.name)} <span class="msg" style="font-size:16px">${esc(r.room)}</span></h1>
+  <div class="order ${o.cls}"><div class="head"><span>心停止したときの指示</span><b>${esc(o.big)}</b><span>${esc(o.sub)}</span></div>
+    <div class="body"><p>指示した医師:${esc(r.doc||'未記録')}</p><p>最終確認日:${esc(fmt(r.confirmed))}${a!==null?`(${a}日前)`:''} ${isStale(r)?'<span class="stale">確認から時間がたっています。最新の内容か、看護師・施設長に確認してください。</span>':''}</p>
+    ${r.order==='dnar'?'<div class="note">DNAR指示は、心停止したときに心肺蘇生を行わないという指示です。それ以外の医療やケア、看護師・協力医・家族への連絡をしないという意味ではありません。</div>':''}</div></div>
+  <div class="card"><h2>心停止以外の急変時</h2><dl class="kv"><dt>往診か救急搬送かの基準</dt><dd>${esc(r.rule||'未記録')}</dd><dt>協力医・往診</dt><dd>${esc(r.doctor||'未記録')}</dd><dt>看護師の判断のめやす</dt><dd>${esc(r.nurse||'未記録')}</dd></dl></div>
+  <div class="card"><h2>本人・家族の意向と連絡先</h2><dl class="kv"><dt>意向(記録)</dt><dd>${esc(r.wish||'未記録')}</dd><dt>家族の連絡先</dt><dd>${esc(r.family||'未記録')}</dd></dl></div>
+  <div class="card"><h2>変更の記録</h2><ul class="hist">${(r.hist||[]).slice().reverse().map(h=>`<li>${esc(new Date(h.at).toLocaleDateString('ja-JP'))} ${esc(h.by||'')}:${esc(h.what||'')}</li>`).join('')||'<li>記録はありません</li>'}</ul></div>`;
+  $('#editBtn').onclick=()=>openEdit(r.id);
+}
+
+// ---- 編集 ----
+const EF=['name','room','order','doc','confirmed','wish','family','doctor','rule','nurse'];
+function openEdit(id){
+  cur=id;const r=id?S.res.find(x=>x.id===id):{order:'unk'};
+  $('#editTitle').textContent=id?'入居者の情報を編集':'入居者を追加';
+  EF.forEach(f=>$('#e-'+f).value=r[f]||'');$('#e-by').value='';$('#delBtn').hidden=!id;show('edit');
+}
+$('#addBtn').onclick=()=>openEdit(null);
+$('#cancelEdit').onclick=()=>show(cur?'detail':'list');
+$('#form').addEventListener('submit',e=>{e.preventDefault();
+  let r=cur?S.res.find(x=>x.id===cur):null;const before=r?JSON.stringify(EF.map(f=>r[f])):'';
+  if(!r){r={id:uid(),hist:[]};S.res.push(r);cur=r.id}
+  EF.forEach(f=>r[f]=$('#e-'+f).value.trim());
+  const changed=before!==JSON.stringify(EF.map(f=>r[f]));
+  if(changed){r.hist=r.hist||[];r.hist.push({at:Date.now(),by:$('#e-by').value.trim()||'(未記入)',what:before?'内容を更新':'入居者を登録'})}
+  save();show('detail')});
+$('#delBtn').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='もう一度押すと削除します';return}
+  S.res=S.res.filter(x=>x.id!==cur);cur=null;save();delete b.dataset.sure;b.textContent='この入居者を削除';show('list')};
+
+// ---- 手順 ----
+function renderFlow(){$('#flowList').innerHTML=S.flow.map(s=>`<li>${esc(s)}</li>`).join('');$('#flowEdit').value=S.flow.join('\n')}
+$('#flowSave').onclick=()=>{const v=$('#flowEdit').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!v.length)return;S.flow=v;save();renderFlow();$('#flowMsg').textContent='保存しました';$('#flowMsg').className='msg ok'};
+$('#flowReset').onclick=()=>{S.flow=FLOW_DEFAULT.slice();save();renderFlow();$('#flowMsg').textContent='例に戻しました';$('#flowMsg').className='msg'};
+
+// ---- 学ぶ ----
+const SELF=[{k:'s1',q:'入居者が心肺停止したとき、どう動けばいいか分かっている'},{k:'s2',q:'入居者ごとの指示や家族の意向を、すぐに確認できる'},{k:'s3',q:'夜勤中に急変があっても、落ち着いて対応できると思う'}];
+const SC=['あてはまらない','あまり','どちらとも','やや','あてはまる'];
+const POINTS=[
+  {t:'DNAR指示は「心停止したとき」の指示',b:'DNAR指示は、心停止したときに心肺蘇生を行わないという指示です。'},
+  {t:'ほかの医療やケアを控える指示ではない',b:'DNAR指示があることだけを理由に、心肺蘇生以外の通常の医療や看護を、自動的に控えたり中止したりしてはいけないとされています。'},
+  {t:'「急変時」という言葉に置き換えない',b:'心停止を「急変時」のようなあいまいな言葉に置き換えるべきではないとされています。このノートでも「心停止時の指示」と「心停止以外の急変時の基準」を分けて記録しています。'}];
+const QUIZ=[
+  {q:'DNAR指示が対象にしているのは、どんな場面?',o:['心停止したとき','熱が出たとき','食事がとれないとき'],a:0},
+  {q:'DNAR指示がある入居者の体調が悪くなった。どうする?',o:['DNAR指示があるので、何もせず様子を見る','DNAR指示とは別に、施設の手順に沿って看護師などに連絡する','すぐに家族に判断を任せる'],a:1},
+  {q:'カードの「最終確認日」がかなり前だった。どうする?',o:['気にせずそのまま使う','最新の内容か、看護師や施設長に確認する','自分の判断で書き換える'],a:1}];
+function renderLearn(){
+  $('#selfQs').innerHTML=SELF.map(s=>`<div class="q"><p id="l${s.k}">${esc(s.q)}</p><div class="scale" role="radiogroup" aria-labelledby="l${s.k}">${SC.map((t,i)=>`<label><input type="radio" name="${s.k}" value="${i+1}">${esc(t)}</label>`).join('')}</div></div>`).join('');
+  $('#points').innerHTML=`<h2>要点</h2>${POINTS.map((p,i)=>`<div class="learn"><b>${i+1}. ${esc(p.t)}</b>${esc(p.b)}</div>`).join('')}<p class="msg" style="margin:6px 0 0">出典:<a href="https://www.jsicm.org/pdf/DNAR20161216.pdf" target="_blank" rel="noopener">日本集中治療医学会「Do Not Attempt Resuscitation(DNAR)指示のあり方についての勧告」</a>をもとに要約。</p>`;
+  $('#quiz').innerHTML=QUIZ.map((x,i)=>`<div class="q"><p>Q${i+1}. ${esc(x.q)}</p><div class="opts">${x.o.map((o,j)=>`<label><input type="radio" name="qz${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+  renderCmp();
+}
+function renderCmp(){
+  const n=S.self.length;$('#selfMsg').textContent=n===1?'1回目の回答を保存しました。要点を読んで確認テストをしたあと、もう一度答えてみてください':'';$('#selfMsg').className='msg';
+  if(n<2){$('#cmpArea').innerHTML='';return}
+  const a=S.self[0],b=S.self[n-1],pos=v=>(v-1)/4*100;
+  $('#cmpArea').innerHTML=`<h3 style="margin-top:16px">学ぶ前と、いまの比較</h3><div class="cmp">${SELF.map(s=>`<div><div class="lab"><span>${esc(s.q)}</span><b>${a[s.k]} → ${b[s.k]}</b></div><div class="t"><span class="dot pre" style="left:${pos(a[s.k])}%"></span><span class="dot now" style="left:${pos(b[s.k])}%"></span></div></div>`).join('')}</div><p class="msg">研究では、介護職の心理的な負担感がどう変わるかを、多くの職員で集計して確かめられます。</p>`;
+}
+$('#selfBtn').onclick=()=>{const v={};for(const s of SELF){const c=document.querySelector(`input[name=${s.k}]:checked`);if(!c){$('#selfMsg').textContent='すべての質問に答えてください';return}v[s.k]=+c.value}
+  S.self.push({...v,at:Date.now()});if(S.self.length>20)S.self.splice(1,1);save();$$('#selfQs input').forEach(i=>i.checked=false);renderCmp();
+  if(S.self.length>=2){$('#selfMsg').textContent='回答を保存しました';$('#selfMsg').className='msg ok'}};
+$('#quizBtn').onclick=()=>{let ok=0,ans=0;QUIZ.forEach((x,i)=>{const c=document.querySelector(`input[name=qz${i}]:checked`),fb=$('#fb'+i);if(!c){fb.textContent='';return}ans++;
+  if(+c.value===x.a){ok++;fb.textContent='正解';fb.style.color='var(--ok)'}else{fb.textContent='正しくは「'+x.o[x.a]+'」';fb.style.color='var(--amber)'}});
+  const m=$('#quizMsg');if(ans<QUIZ.length){m.textContent='すべての問題に答えてください';m.className='msg';return}
+  S.quiz={ok,of:QUIZ.length,at:Date.now()};save();m.textContent=`${QUIZ.length}問中${ok}問正解`;m.className='msg ok'};
+
+// ---- 画面切り替え ----
+function show(v){view=v;const tab=v==='detail'||v==='edit'?'list':v;
+  $$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===tab));
+  $$('section.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  if(v==='list')renderList();if(v==='detail')renderDetail();if(v==='flow')renderFlow();if(v==='learn')renderLearn();
+  try{window.scrollTo(0,0)}catch(e){}}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){cur=o.dataset.open;show('detail');return}
+  const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+show('list');
+}
+</script>
+</body>
+</html>
